@@ -689,6 +689,10 @@
     <lastmod>2026-01-19</lastmod>
  </url>
   <url>
+    <loc>https://notes.eatonphil.com/2026-02-01-the-consensus.html</loc>
+    <lastmod>2026-02-01</lastmod>
+ </url>
+  <url>
     <loc>https://notes.eatonphil.com/2026-02-02-companies-behind-postgres-18.html</loc>
     <lastmod>2026-02-02</lastmod>
  </url>
@@ -777,6 +781,10 @@
     <lastmod>2026-06-15</lastmod>
  </url>
   <url>
+    <loc>https://notes.eatonphil.com/2026-06-18-pierre-zemb-from-clever-cloud.html</loc>
+    <lastmod>2026-06-18</lastmod>
+ </url>
+  <url>
     <loc>https://notes.eatonphil.com/2026-07-19-observing-gos-garbage-collector-old-and-new.html</loc>
     <lastmod>2026-06-19</lastmod>
  </url>
@@ -813,6 +821,10 @@
     <lastmod>2026-09-13</lastmod>
  </url>
   <url>
+    <loc>https://notes.eatonphil.com/2026-09-20-job-search.html</loc>
+    <lastmod>2026-09-20</lastmod>
+ </url>
+  <url>
     <loc>https://notes.eatonphil.com/2026-09-27-full-text-search-and-postgresql.html</loc>
     <lastmod>2026-09-27</lastmod>
  </url>
@@ -825,11 +837,35 @@
     <lastmod>2026-10-08</lastmod>
  </url>
   <url>
+    <loc>https://notes.eatonphil.com/2026-10-14-has-ai-tells.html</loc>
+    <lastmod>2026-10-14</lastmod>
+ </url>
+  <url>
+    <loc>https://notes.eatonphil.com/2026-10-18-playing-in-the-sandbox.html</loc>
+    <lastmod>2026-10-18</lastmod>
+ </url>
+  <url>
+    <loc>https://notes.eatonphil.com/2026-10-25-open-and-closed-loop-benchmarking.html</loc>
+    <lastmod>2026-10-25</lastmod>
+ </url>
+  <url>
     <loc>https://notes.eatonphil.com/2026-10-29-nyc.html</loc>
     <lastmod>2026-10-29</lastmod>
  </url>
   <url>
+    <loc>https://notes.eatonphil.com/2026-11-08-c-memory-management-survey.html</loc>
+    <lastmod>2026-11-08</lastmod>
+ </url>
+  <url>
     <loc>https://notes.eatonphil.com/2026-11-25-how-to-make-sure-developers-never-write-for-the-company-blog.html</loc>
     <lastmod>2026-11-25</lastmod>
+ </url>
+  <url>
+    <loc>https://notes.eatonphil.com/2026-11-29-who-contributed-to-postgres-19.html</loc>
+    <lastmod>2026-11-29</lastmod>
+ </url>
+  <url>
+    <loc>https://notes.eatonphil.com/2026-12-02-interview-with-dov-alperin-of-materialize.html</loc>
+    <lastmod>2026-12-02</lastmod>
  </url>
 </urlset>
