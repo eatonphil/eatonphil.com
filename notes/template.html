@@ -6,20 +6,35 @@
     <title>{tag} | notes.eatonphil.com</title>
     <meta name="description" content="{tag}" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" type="text/css" href="/style.css" />
+    <link rel="preload" href="/style.css?v={style_hash}" as="style" />
+    <link rel="stylesheet" type="text/css" href="/style.css?v={style_hash}" />
     <link rel="alternate" type="application/rss+xml" href="/rss.xml" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono">
 
-    <script async onload="loadGA()" src="https://www.googletagmanager.com/gtag/js?id=UA-58109156-2"></script>
     <script>
-      function loadGA() {{
-	  window.dataLayer = window.dataLayer || [];
-	  function gtag(){{dataLayer.push(arguments);}}
-	  gtag('js', new Date());
-	  gtag('config', 'UA-58109156-2');
-      }}
+      try {{
+        if (navigator.globalPrivacyControl !== true && navigator.webdriver !== true) {{
+          var load = function () {{
+            var f = document.createElement("script");
+            f.src = "https://cdn.usefathom.com/script.js";
+            f.dataset.site = "CEPUOLOQ";
+            document.head.appendChild(f);
+          }};
+          if (sessionStorage.getItem("ep:engaged") === "1") {{
+            load();
+          }} else {{
+            var kinds = ["pointerdown", "keydown", "wheel", "touchstart"];
+            var opts = {{ capture: true, passive: true }};
+            var first = function (e) {{
+              if (!e.isTrusted) return;
+              for (var i = 0; i < kinds.length; i++) removeEventListener(kinds[i], first, opts);
+              try {{ sessionStorage.setItem("ep:engaged", "1"); }} catch (e) {{}}
+              load();
+            }};
+            for (var i = 0; i < kinds.length; i++) addEventListener(kinds[i], first, opts);
+          }}
+        }}
+      }} catch (e) {{}}
     </script>
-    <script defer src="https://cdn.usefathom.com/script.js" data-site="CEPUOLOQ"></script>
   </head>
   <body>
     <header>
@@ -86,9 +101,7 @@
     <footer>
       <div class="container">
 	<div>
-	  <div id="subscribe">
-	    {mail}
-	  </div>
+	  {mail}
 	</div>
       </div>
     </footer>

@@ -1,11 +1,19 @@
-https://eatonphil.com {
+(static_site) {
+	@versioned query v=*
+	header @versioned Cache-Control "public, max-age=31536000, immutable"
+
 	encode zstd gzip
 
+	file_server {
+		precompressed br zstd gzip
+	}
+}
+
+https://eatonphil.com {
 	# Set this path to your site's directory.
 	root * /usr/share/caddy/home/build
 
-	# Enable the static file server.
-	file_server
+	import static_site
 
 	log {
 		# TODO: figure out a backup solution
@@ -18,13 +26,10 @@ https://eatonphil.com {
 }
 
 https://lists.eatonphil.com {
-	encode zstd gzip
-
 	# Set this path to your site's directory.
 	root * /usr/share/caddy/lists/build
 
-	# Enable the static file server.
-	file_server
+	import static_site
 
 	log {
 		# TODO: figure out a backup solution
@@ -37,13 +42,10 @@ https://lists.eatonphil.com {
 }
 
 https://notes.eatonphil.com {
-	encode zstd gzip
-
 	# Set this path to your site's directory.
 	root * /usr/share/caddy/notes/docs
 
-	# Enable the static file server.
-	file_server
+	import static_site
 
 	log {
 		# TODO: figure out a backup solution
@@ -56,13 +58,10 @@ https://notes.eatonphil.com {
 }
 
 https://letters.eatonphil.com {
-	encode zstd gzip
-
 	# Set this path to your site's directory.
 	root * /usr/share/caddy/letters/build
 
-	# Enable the static file server.
-	file_server
+	import static_site
 
 	log {
 		# TODO: figure out a backup solution
@@ -75,13 +74,10 @@ https://letters.eatonphil.com {
 }
 
 https://shouldiwriteablogpostaboutit.eatonphil.com {
-	encode zstd gzip
-
 	# Set this path to your site's directory.
 	root * /usr/share/caddy/shouldiwriteablogpostaboutit/build
 
-	# Enable the static file server.
-	file_server
+	import static_site
 
 	log {
 		# TODO: figure out a backup solution

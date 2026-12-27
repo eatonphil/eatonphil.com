@@ -1,36 +1,80 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"os"
+	"os/exec"
 	"path"
+	"path/filepath"
+	"runtime"
 	"strings"
+	"sync"
 	"text/template"
 	"unicode"
 )
 
-func copyFile(in, out string) {
-	r, err := os.Open(in)
+func minifyCSS(in string) ([]byte, string) {
+	cmd := exec.Command("sass", "--no-source-map", "--style=compressed", in)
+	out, err := cmd.Output()
+	if err != nil {
+		if ee, ok := err.(*exec.ExitError); ok {
+			panic(fmt.Sprintf("sass failed on %s: %s", in, string(ee.Stderr)))
+		}
+		panic(err)
+	}
+	if len(out) == 0 {
+		panic("sass produced empty output for " + in)
+	}
+	sum := sha256.Sum256(out)
+	return out, hex.EncodeToString(sum[:8])
+}
+
+func compressBrotliDir(dir string) {
+	var files []string
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		switch filepath.Ext(p) {
+		case ".html", ".css", ".xml", ".txt":
+			files = append(files, p)
+		}
+		return nil
+	})
 	if err != nil {
 		panic(err)
 	}
-	defer r.Close()
 
-	w, err := os.Create(out)
-	if err != nil {
-		panic(err)
+	sem := make(chan struct{}, runtime.NumCPU())
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	var firstErr error
+	for _, f := range files {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func(p string) {
+			defer wg.Done()
+			defer func() { <-sem }()
+			if out, err := exec.Command("brotli", "-f", "-q", "11", p).CombinedOutput(); err != nil {
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = fmt.Errorf("brotli failed on %s: %w: %s", p, err, string(out))
+				}
+				mu.Unlock()
+			}
+		}(f)
 	}
-	defer w.Close()
-
-	// TODO: validate complete read/write
-	_, err = w.ReadFrom(r)
-	if err != nil {
-		panic(err)
+	wg.Wait()
+	if firstErr != nil {
+		panic(firstErr)
 	}
 }
 
-var STATIC_FILES = []string{
-	"style.css",
+func hidesSubscribe(body string) bool {
+	return (strings.Contains(body, "#subscribe {") && strings.Contains(body, "display: none")) ||
+		strings.Contains(body, "footer {display: none;}")
 }
 
 var SECTIONS = []struct {
@@ -284,7 +328,7 @@ func parseDoc(docPath string) (Doc, string) {
 	return d, lastModified
 }
 
-func buildSection(t *template.Template, section string, ctx map[string]any) {
+func buildSection(t *template.Template, section string, ctx map[string]any, mailHTML string) {
 	files, err := os.ReadDir(path.Join(section, "posts"))
 	if err != nil {
 		panic(err)
@@ -324,6 +368,11 @@ func buildSection(t *template.Template, section string, ctx map[string]any) {
   </url>`, siteMapURL, modified)
 
 		ctx["Page"] = doc
+		if f.Name() == "index.html" || hidesSubscribe(doc.Body) {
+			ctx["Mail"] = ""
+		} else {
+			ctx["Mail"] = mailHTML
+		}
 		err = t.Execute(o, ctx)
 		if err != nil {
 			panic(err)
@@ -347,6 +396,11 @@ Allow: /
 
 Sitemap: https://%s/sitemap.xml
 `, ctx["Domain"].(string))), os.ModePerm)
+	if err != nil {
+		panic(err)
+	}
+
+	compressBrotliDir(path.Join(section, "build"))
 }
 
 func main() {
@@ -356,7 +410,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	
+
+	styleCSS, styleHash := minifyCSS("style.css")
+
 	templateFile, err := os.ReadFile("template.html")
 	if err != nil {
 		panic(err)
@@ -390,17 +446,16 @@ func main() {
 			panic(err)
 		}
 
-		// Copy in static files
-		for _, f := range STATIC_FILES {
-			copyFile(f, path.Join(buildPath, f))
+		if err := os.WriteFile(path.Join(buildPath, "style.css"), styleCSS, 0644); err != nil {
+			panic(err)
 		}
 
 		// Render all templates
-		section.ctx["Mail"] = string(mailFile)
+		section.ctx["StyleHash"] = styleHash
 		section.ctx["Domain"] = "eatonphil.com"
 		if section.name != "home" {
 			section.ctx["Domain"] = section.name + ".eatonphil.com"
 		}
-		buildSection(t, section.name, section.ctx)
+		buildSection(t, section.name, section.ctx, string(mailFile))
 	}
 }

@@ -1,8 +1,8 @@
 :root {
     --primary: #d38305;
-    --serif: "Merriweather", "Georgia", serif;
-    --sans-serif: sans-serif;
-    --mono: "IBM Plex Mono", monospace;
+    --serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+    --sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, Menlo, Consolas, monospace;
 }
 
 * {
